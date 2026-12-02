@@ -23,15 +23,34 @@ function toast(msg){
 /* ================= AUTH ================= */
 async function isAdmin(userId){
   const { data, error } = await sb.from('admins').select('user_id').eq('user_id', userId).maybeSingle();
-  return !error && !!data;
+  if (error) throw error;
+  return !!data;
+}
+
+function showLoginError(message){
+  const msg = $('#loginMsg');
+  msg.textContent = message;
+  msg.className = 'checkout-msg show err';
 }
 
 async function checkSession(){
-  const { data: { session } } = await sb.auth.getSession();
-  if (session && await isAdmin(session.user.id)){
-    showDashboard();
-  } else {
+  try {
+    const { data: { session }, error } = await sb.auth.getSession();
+    if (error) throw error;
+    if (!session){
+      showLogin();
+      return;
+    }
+    if (await isAdmin(session.user.id)){
+      showDashboard();
+      return;
+    }
+    await sb.auth.signOut();
     showLogin();
+    showLoginError('This account is not registered as a store admin.');
+  } catch (error) {
+    showLogin();
+    showLoginError('Could not verify admin access: ' + error.message);
   }
 }
 
@@ -50,21 +69,36 @@ $('#loginBtn').addEventListener('click', async ()=>{
   const email = $('#loginEmail').value.trim();
   const password = $('#loginPassword').value;
   const msg = $('#loginMsg');
+  const button = $('#loginBtn');
   msg.className = 'checkout-msg';
+  msg.textContent = '';
+  button.disabled = true;
 
-  const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error){
-    msg.textContent = error.message;
-    msg.classList.add('show','err');
-    return;
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error){
+      showLoginError(error.message);
+      return;
+    }
+    let allowedAdmin;
+    try {
+      allowedAdmin = await isAdmin(data.user.id);
+    } catch (error) {
+      await sb.auth.signOut();
+      showLoginError('Could not verify admin access: ' + error.message);
+      return;
+    }
+    if (!allowedAdmin){
+      await sb.auth.signOut();
+      showLoginError('This account is not registered as a store admin.');
+      return;
+    }
+    showDashboard();
+  } catch (error) {
+    showLoginError('Sign-in failed: ' + error.message);
+  } finally {
+    button.disabled = false;
   }
-  if (!(await isAdmin(data.user.id))){
-    await sb.auth.signOut();
-    msg.textContent = 'This account is not registered as a store admin.';
-    msg.classList.add('show','err');
-    return;
-  }
-  showDashboard();
 });
 
 $('#logoutBtn').addEventListener('click', async (e)=>{

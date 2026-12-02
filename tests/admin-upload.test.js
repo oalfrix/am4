@@ -6,7 +6,9 @@ const vm = require('node:vm');
 
 const adminScript = fs.readFileSync(path.join(__dirname, '..', 'admin', 'admin.js'), 'utf8');
 
-function createAdminPage(storage) {
+function createAdminPage(storage, auth = {}, from = () => {
+  throw new Error('Unexpected database access');
+}) {
   const elements = new Map();
   const getElement = id => {
     if (!elements.has(id)) {
@@ -31,11 +33,14 @@ function createAdminPage(storage) {
     addEventListener() {},
   };
   const sb = {
-    auth: { getSession: async () => ({ data: { session: null } }) },
+    auth: { getSession: async () => ({ data: { session: null } }), ...auth },
     storage,
-    from() { throw new Error('Unexpected database access'); },
+    from,
   };
-  ['gameImage', 'gameImageFile', 'gameImageUploadMsg', 'uploadGameImageBtn'].forEach(getElement);
+  [
+    'gameImage', 'gameImageFile', 'gameImageUploadMsg', 'uploadGameImageBtn',
+    'loginBtn', 'loginEmail', 'loginPassword', 'loginMsg',
+  ].forEach(getElement);
 
   vm.runInNewContext(adminScript, {
     document,
@@ -46,6 +51,33 @@ function createAdminPage(storage) {
 
   return elements;
 }
+
+test('shows admin-table permission errors instead of reporting a false non-admin', async () => {
+  let signedOut = false;
+  const auth = {
+    signInWithPassword: async () => ({ data: { user: { id: 'admin-id' } }, error: null }),
+    signOut: async () => { signedOut = true; },
+  };
+  const from = table => {
+    assert.equal(table, 'admins');
+    return {
+      select() { return this; },
+      eq() { return this; },
+      async maybeSingle() {
+        return { data: null, error: new Error('permission denied for table admins') };
+      },
+    };
+  };
+  const elements = createAdminPage(null, auth, from);
+  elements.get('loginEmail').value = 'admin@example.com';
+  elements.get('loginPassword').value = 'password';
+
+  await elements.get('loginBtn').listeners.click();
+
+  assert.equal(signedOut, true);
+  assert.match(elements.get('loginMsg').textContent, /Could not verify admin access: permission denied/);
+  assert.equal(elements.get('loginBtn').disabled, false);
+});
 
 test('uploads a supported cover and puts its public URL in the game form', async () => {
   const uploaded = [];
