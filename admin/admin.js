@@ -137,13 +137,16 @@ $('#uploadGameImageBtn').addEventListener('click', async ()=>{
   const button = $('#uploadGameImageBtn');
   const file = fileInput.files[0];
   msg.className = 'checkout-msg';
+  const extension = file && Object.prototype.hasOwnProperty.call(COVER_IMAGE_TYPES, file.type)
+    ? COVER_IMAGE_TYPES[file.type]
+    : null;
 
   if (!file){
     msg.textContent = 'Choose an image to upload.';
     msg.classList.add('show','err');
     return;
   }
-  if (!COVER_IMAGE_TYPES[file.type]){
+  if (!extension){
     msg.textContent = 'Choose a JPEG, PNG, WebP, AVIF or GIF image.';
     msg.classList.add('show','err');
     return;
@@ -157,7 +160,7 @@ $('#uploadGameImageBtn').addEventListener('click', async ()=>{
   button.disabled = true;
   button.textContent = 'Uploading…';
   try {
-    const path = `covers/${crypto.randomUUID()}.${COVER_IMAGE_TYPES[file.type]}`;
+    const path = `covers/${crypto.randomUUID()}.${extension}`;
     const { data, error } = await sb.storage.from(GAME_COVERS_BUCKET).upload(path, file, {
       cacheControl: '3600',
       contentType: file.type,

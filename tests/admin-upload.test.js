@@ -63,7 +63,7 @@ test('uploads a supported cover and puts its public URL in the game form', async
     },
   };
   const elements = createAdminPage(storage);
-  const file = { type: 'image/webp', size: 1024 };
+  const file = { type: 'image/webp', size: 5 * 1024 * 1024 };
   elements.get('gameImageFile').files = [file];
 
   await elements.get('uploadGameImageBtn').listeners.click();
@@ -99,6 +99,25 @@ test('rejects unsupported images before calling Storage', async () => {
   assert.equal(uploadCalled, false);
   assert.ok(elements.get('gameImageUploadMsg').classes.has('err'));
   assert.match(elements.get('gameImageUploadMsg').textContent, /Choose a JPEG/);
+});
+
+test('rejects files larger than the Storage limit', async () => {
+  let uploadCalled = false;
+  const storage = {
+    from() {
+      return {
+        async upload() { uploadCalled = true; },
+      };
+    },
+  };
+  const elements = createAdminPage(storage);
+  elements.get('gameImageFile').files = [{ type: 'image/png', size: 5 * 1024 * 1024 + 1 }];
+
+  await elements.get('uploadGameImageBtn').listeners.click();
+
+  assert.equal(uploadCalled, false);
+  assert.ok(elements.get('gameImageUploadMsg').classes.has('err'));
+  assert.match(elements.get('gameImageUploadMsg').textContent, /5 MB or smaller/);
 });
 
 test('shows Storage errors and restores the upload button', async () => {
