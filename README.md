@@ -41,7 +41,9 @@ gamehub/
    downloads are public for the storefront; uploads, replacements and
    deletions are restricted by Storage RLS to accounts in `admins`.
    If you already ran an earlier version of the schema, run only the
-   `game cover storage` section in `supabase/schema.sql`.
+   `game cover storage` section in `supabase/schema.sql`. If the storefront
+   reports a table permission error, also run the `API table privileges`
+   section.
 
 ### Full schema SQL (copy/paste)
 
@@ -184,6 +186,15 @@ create policy "admins can read orders"
 create policy "admins can update orders"
   on public.orders for update
   using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
+
+-- ---------- API table privileges ----------
+-- Table grants let PostgREST access the tables; RLS above limits each role's rows/actions.
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.games to anon, authenticated, service_role;
+grant insert, update, delete on public.games to authenticated;
+grant select on public.admins to authenticated;
+grant select, update on public.orders to authenticated;
+grant select, insert, update on public.orders to service_role;
 
 -- ---------- helpful indexes ----------
 create index if not exists games_category_idx on public.games (category);
