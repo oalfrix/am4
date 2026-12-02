@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus Arcade — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div class="admin-login" id="loginView">
+  <div class="card-plain">
+    <h1>Admin sign in</h1>
+    <p>Manage games, offers and orders for Nexus Arcade.</p>
+    <div class="field">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" placeholder="you@nexusarcade.example">
+    </div>
+    <div class="field">
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="••••••••">
+    </div>
+    <button class="btn btn-primary btn-block" id="loginBtn">Sign in</button>
+    <div class="checkout-msg" id="loginMsg"></div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="admin-shell" id="dashboardView" style="display:none">
+  <aside class="admin-sidebar">
+    <div class="brand"><span class="mark" style="color:var(--amber)">◆</span>NEXUS<span style="font-weight:400;color:var(--text-muted)">ADMIN</span></div>
+    <a href="#" data-tab="games" class="active">Games</a>
+    <a href="#" data-tab="orders">Orders</a>
+    <a href="../index.html" target="_blank">View storefront ↗</a>
+    <a href="#" id="logoutBtn" style="margin-top:auto">Sign out</a>
+  </aside>
+
+  <main class="admin-main">
+    <!-- GAMES TAB -->
+    <section id="tabGames">
+      <div class="admin-topbar">
+        <h2>Games</h2>
+        <button class="btn btn-primary" id="newGameBtn">+ Add game</button>
+      </div>
+
+      <div class="panel-box" id="gameFormBox" style="display:none">
+        <h3 id="gameFormTitle" style="margin-bottom:16px;">Add a game</h3>
+        <input type="hidden" id="gameId">
+        <div class="form-grid">
+          <div class="field">
+            <label for="gameTitle">Title</label>
+            <input id="gameTitle" type="text" placeholder="e.g. Cyber Striker 2">
+          </div>
+          <div class="field">
+            <label for="gameCategory">Category</label>
+            <input id="gameCategory" type="text" placeholder="e.g. Action, Sports, RPG">
+          </div>
+          <div class="field">
+            <label for="gamePlatform">Platform</label>
+            <input id="gamePlatform" type="text" placeholder="e.g. PC, PS5, Mobile">
+          </div>
+          <div class="field">
+            <label for="gameImage">Cover image URL</label>
+            <input id="gameImage" type="text" placeholder="https://…">
+          </div>
+          <div class="field span-2">
+            <label for="gameDesc">Description</label>
+            <textarea id="gameDesc" placeholder="What is this game about?"></textarea>
+          </div>
+          <div class="field">
+            <label for="gamePrice">Base price (KES)</label>
+            <input id="gamePrice" type="number" min="0" step="1" placeholder="2500">
+          </div>
+          <div class="field">
+            <label for="gameDiscount">Offer discount (%)</label>
+            <input id="gameDiscount" type="number" min="0" max="95" step="1" placeholder="0">
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <label class="switch"><input type="checkbox" id="gameIsFree"><span class="slider"></span></label>
+          <span>Mark as a free game</span>
+        </div>
+        <div class="toggle-row">
+          <label class="switch"><input type="checkbox" id="gameIsOffer"><span class="slider"></span></label>
+          <span>On offer (apply the discount % above)</span>
+        </div>
+
+        <h4 style="margin:18px 0 8px;font-size:.85rem;color:var(--text-dim);">Specs</h4>
+        <div id="specsRows"></div>
+        <button class="btn btn-ghost" id="addSpecRowBtn" type="button" style="margin-bottom:18px;">+ Add spec row</button>
+
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" id="saveGameBtn">Save game</button>
+          <button class="btn btn-ghost" id="cancelGameBtn">Cancel</button>
+        </div>
+        <div class="checkout-msg" id="gameFormMsg"></div>
+      </div>
+
+      <div class="panel-box">
+        <table class="data-table">
+          <thead>
+            <tr><th></th><th>Title</th><th>Category</th><th>Price</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="gamesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ORDERS TAB -->
+    <section id="tabOrders" style="display:none">
+      <div class="admin-topbar"><h2>Orders</h2></div>
+      <div class="panel-box">
+        <table class="data-table">
+          <thead>
+            <tr><th>Order ID</th><th>Customer</th><th>Country</th><th>Amount</th><th>Status</th><th>Placed</th><th></th></tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/supabase/2.45.4/supabase.min.js"></script>
+<script src="../js/supabase-client.js"></script>
+<script src="../js/countries.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
