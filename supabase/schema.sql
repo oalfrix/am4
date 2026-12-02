@@ -54,6 +54,51 @@ create policy "admins can delete games"
   on public.games for delete
   using (exists (select 1 from public.admins a where a.user_id = auth.uid()));
 
+-- ---------- game cover storage ----------
+-- Public URLs are used by the storefront; only allow-listed admins can mutate objects.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'game-covers',
+  'game-covers',
+  true,
+  5242880,
+  array['image/jpeg','image/png','image/webp','image/avif','image/gif']
+)
+on conflict (id) do update set
+  name = excluded.name,
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "anyone can read game covers"
+  on storage.objects for select
+  using (bucket_id = 'game-covers');
+
+create policy "admins can upload game covers"
+  on storage.objects for insert
+  with check (
+    bucket_id = 'game-covers'
+    and exists (select 1 from public.admins a where a.user_id = auth.uid())
+  );
+
+create policy "admins can update game covers"
+  on storage.objects for update
+  using (
+    bucket_id = 'game-covers'
+    and exists (select 1 from public.admins a where a.user_id = auth.uid())
+  )
+  with check (
+    bucket_id = 'game-covers'
+    and exists (select 1 from public.admins a where a.user_id = auth.uid())
+  );
+
+create policy "admins can delete game covers"
+  on storage.objects for delete
+  using (
+    bucket_id = 'game-covers'
+    and exists (select 1 from public.admins a where a.user_id = auth.uid())
+  );
+
 -- ---------- orders ----------
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),

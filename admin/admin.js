@@ -3,6 +3,15 @@
 const $ = sel => document.querySelector(sel);
 let games = [];
 let orders = [];
+const GAME_COVERS_BUCKET = 'game-covers';
+const MAX_COVER_SIZE = 5 * 1024 * 1024;
+const COVER_IMAGE_TYPES = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/gif': 'gif',
+};
 
 function toast(msg){
   const el = $('#toast');
@@ -122,6 +131,53 @@ document.addEventListener('click', async (e)=>{
 $('#newGameBtn').addEventListener('click', ()=> openGameForm(null));
 $('#cancelGameBtn').addEventListener('click', ()=> $('#gameFormBox').style.display = 'none');
 
+$('#uploadGameImageBtn').addEventListener('click', async ()=>{
+  const fileInput = $('#gameImageFile');
+  const msg = $('#gameImageUploadMsg');
+  const button = $('#uploadGameImageBtn');
+  const file = fileInput.files[0];
+  msg.className = 'checkout-msg';
+
+  if (!file){
+    msg.textContent = 'Choose an image to upload.';
+    msg.classList.add('show','err');
+    return;
+  }
+  if (!COVER_IMAGE_TYPES[file.type]){
+    msg.textContent = 'Choose a JPEG, PNG, WebP, AVIF or GIF image.';
+    msg.classList.add('show','err');
+    return;
+  }
+  if (file.size > MAX_COVER_SIZE){
+    msg.textContent = 'The image must be 5 MB or smaller.';
+    msg.classList.add('show','err');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Uploading…';
+  try {
+    const path = `covers/${crypto.randomUUID()}.${COVER_IMAGE_TYPES[file.type]}`;
+    const { data, error } = await sb.storage.from(GAME_COVERS_BUCKET).upload(path, file, {
+      cacheControl: '3600',
+      contentType: file.type,
+      upsert: false,
+    });
+    if (error) throw error;
+
+    $('#gameImage').value = sb.storage.from(GAME_COVERS_BUCKET).getPublicUrl(data.path).data.publicUrl;
+    fileInput.value = '';
+    msg.textContent = 'Upload complete. Save the game to publish this image.';
+    msg.classList.add('show','ok');
+  } catch (error) {
+    msg.textContent = 'Upload failed: ' + error.message;
+    msg.classList.add('show','err');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Upload image';
+  }
+});
+
 function specRowHTML(key='', value=''){
   return `<div class="specs-row">
     <input type="text" placeholder="Label, e.g. Platform" class="spec-key" value="${key}">
@@ -145,6 +201,9 @@ function openGameForm(game){
   $('#gameCategory').value = game?.category || '';
   $('#gamePlatform').value = game?.platform || '';
   $('#gameImage').value = game?.cover_image_url || '';
+  $('#gameImageFile').value = '';
+  $('#gameImageUploadMsg').className = 'checkout-msg';
+  $('#gameImageUploadMsg').textContent = '';
   $('#gameDesc').value = game?.description || '';
   $('#gamePrice').value = game?.base_price ?? '';
   $('#gameDiscount').value = game?.discount_percentage ?? 0;

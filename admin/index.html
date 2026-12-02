@@ -67,6 +67,14 @@
             <input id="gameImage" type="text" placeholder="https://…">
           </div>
           <div class="field span-2">
+            <label for="gameImageFile">Upload cover image (max 5 MB)</label>
+            <div class="admin-upload-row">
+              <input id="gameImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+              <button class="btn btn-ghost" id="uploadGameImageBtn" type="button">Upload image</button>
+            </div>
+            <div class="checkout-msg" id="gameImageUploadMsg" aria-live="polite"></div>
+          </div>
+          <div class="field span-2">
             <label for="gameDesc">Description</label>
             <textarea id="gameDesc" placeholder="What is this game about?"></textarea>
           </div>

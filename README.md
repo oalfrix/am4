@@ -37,8 +37,11 @@ gamehub/
    insert into public.admins (user_id)
    values ('paste-the-user-uuid-here');
    ```
-5. (Optional) Create a public Storage bucket if you'd rather upload
-   cover images than link to external image URLs.
+5. The schema creates a public `game-covers` Storage bucket. Cover-image
+   downloads are public for the storefront; uploads, replacements and
+   deletions are restricted by Storage RLS to accounts in `admins`.
+   If you already ran an earlier version of the schema, run only the
+   `game cover storage` section in `supabase/schema.sql`.
 
 ## 2. Wire up the frontend
 
@@ -66,7 +69,8 @@ WhatsApp/Telegram spots: the footer and the floating buttons).
 ## 4. Add games
 
 Sign in at `/admin/` with an account you added to the `admins` table.
-For each game set a title, category, platform, cover image URL,
+For each game set a title, category, platform, cover image URL or upload
+a JPEG, PNG, WebP, AVIF or GIF cover image (up to 5 MB),
 description, base price in **KES**, and spec rows (Genre, Release
 date, Requirements, whatever you need — add or remove rows freely).
 Flip **Free game** for giveaways, or **On offer** plus a discount % to

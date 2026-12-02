@@ -368,6 +368,9 @@ h1,h2,h3,h4{ font-family:var(--font-display); margin:0; letter-spacing:.2px; }
 .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .form-grid .span-2{ grid-column:1/-1; }
 @media (max-width:640px){ .form-grid{ grid-template-columns:1fr; } }
+.admin-upload-row{ display:flex; align-items:center; gap:8px; }
+.admin-upload-row input{ min-width:0; }
+.admin-upload-row button{ flex-shrink:0; }
 .toggle-row{ display:flex; align-items:center; gap:10px; padding:10px 0; }
 .switch{ position:relative; width:42px; height:24px; flex-shrink:0; }
 .switch input{ opacity:0; width:0; height:0; }
