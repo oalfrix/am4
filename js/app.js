@@ -50,7 +50,9 @@ async function loadGames(){
     state.games = data || [];
   }catch(err){
     console.error('Failed to load games', err);
-    toast('Could not load games. Check your Supabase config.');
+    toast(err.code === '42501'
+      ? 'Supabase denied catalog access. Run the API table privileges SQL in supabase/schema.sql.'
+      : `Could not load games: ${err.message || 'Check your Supabase connection.'}`);
     state.games = [];
   }
   buildCategoryChips();
