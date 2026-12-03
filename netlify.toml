@@ -3,6 +3,7 @@
   functions = "netlify/functions"
 
 [build.environment]
+  # The browser-facing Supabase project URL is intentionally public.
   SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL"
 
 [functions]

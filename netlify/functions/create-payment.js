@@ -10,7 +10,7 @@
  *   SUPABASE_URL
  *   SUPABASE_SERVICE_ROLE_KEY   (service_role key — server-side only)
  *   MERCHANT_API_KEY            (from your merchant dashboard)
- *   CENTRAL_API_URL             (optional override, see default below)
+ *   CENTRAL_API_URL
  */
 
 // Approximate KES conversion rates, mirrored from js/countries.js.
@@ -43,10 +43,9 @@ exports.handler = async (event) => {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const MERCHANT_API_KEY = process.env.MERCHANT_API_KEY;
-  const CENTRAL_API_URL = process.env.CENTRAL_API_URL ||
-    'https://lxrdkforhtiudmghydqx.supabase.co/functions/v1/central-create-payment';
+  const CENTRAL_API_URL = process.env.CENTRAL_API_URL;
 
-  if (!SUPABASE_URL || !SERVICE_KEY || !MERCHANT_API_KEY){
+  if (!SUPABASE_URL || !SERVICE_KEY || !MERCHANT_API_KEY || !CENTRAL_API_URL){
     return { statusCode: 500, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Payment configuration is missing' }) };
   }
 
